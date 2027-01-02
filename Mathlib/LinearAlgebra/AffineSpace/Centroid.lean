@@ -251,6 +251,8 @@ theorem centroid_mem_affineSpan_of_card_eq_add_one [CharZero k] {s : Finset ι} 
     (h : #s = n + 1) : s.centroid k p ∈ affineSpan k (range p) :=
   affineCombination_mem_affineSpan (s.sum_centroidWeights_eq_one_of_card_eq_add_one k h) p
 
+variable {k}
+
 lemma eq_centroid_of_isConst_affineCoordWeightsOfMemAffineSpan [Fintype ι] {p₁ : P} {p : ι → P}
     (h : p₁ ∈ affineSpan k (Set.range p))
     (hc : Function.IsConst (affineCoordWeightsOfMemAffineSpan p₁ p h)) :
