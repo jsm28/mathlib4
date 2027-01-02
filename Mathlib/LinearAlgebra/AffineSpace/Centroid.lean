@@ -251,4 +251,18 @@ theorem centroid_mem_affineSpan_of_card_eq_add_one [CharZero k] {s : Finset ι} 
     (h : #s = n + 1) : s.centroid k p ∈ affineSpan k (range p) :=
   affineCombination_mem_affineSpan (s.sum_centroidWeights_eq_one_of_card_eq_add_one k h) p
 
+lemma eq_centroid_of_isConst_affineCoordWeightsOfMemAffineSpan [Fintype ι] {p₁ : P} {p : ι → P}
+    (h : p₁ ∈ affineSpan k (Set.range p))
+    (hc : Function.IsConst (affineCoordWeightsOfMemAffineSpan p₁ p h)) :
+    p₁ = Finset.univ.centroid k p := by
+  obtain ⟨c, hc'⟩ := hc.exists_eq_const
+  have hs := sum_affineCoordWeightsOfMemAffineSpan_of_fintype h
+  simp only [hc', Function.const_apply, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs
+  have hs' := inv_eq_of_mul_eq_one_right hs
+  rw [← hs'] at hc'
+  apply_fun Finset.univ.affineCombination k p at hc'
+  rw [affineCombination_affineCoordWeightsOfMemAffineSpan_of_fintype h] at hc'
+  rw [hc']
+  rfl
+
 end DivisionRing
