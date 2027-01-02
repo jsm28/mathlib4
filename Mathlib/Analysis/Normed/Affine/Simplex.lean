@@ -5,8 +5,8 @@ Authors: Joseph Myers
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.AddTorsor
-public import Mathlib.LinearAlgebra.AffineSpace.Simplex.Basic
+public import Mathlib.Analysis.Normed.Affine.MazurUlam
+public import Mathlib.LinearAlgebra.AffineSpace.Simplex.Centroid
 
 /-!
 # Simplices in torsors over normed spaces.
@@ -18,6 +18,7 @@ This file defines properties of simplices in a `NormedAddTorsor`.
 * `Affine.Simplex.Scalene`
 * `Affine.Simplex.Equilateral`
 * `Affine.Simplex.Regular`
+* `Affine.Simplex.IsCenter`
 -/
 
 @[expose] public section
@@ -25,6 +26,8 @@ This file defines properties of simplices in a `NormedAddTorsor`.
 namespace Affine
 
 open Function
+
+section Ring
 
 variable {R V P : Type*} [Ring R] [SeminormedAddCommGroup V] [PseudoMetricSpace P] [Module R V]
 variable [NormedAddTorsor V P]
@@ -176,5 +179,105 @@ lemma equilateral_iff_dist_01_eq_02_and_dist_01_eq_12 {t : Triangle R P} :
   equilateral_iff_dist_eq_and_dist_eq (by decide) (by decide) (by decide)
 
 end Triangle
+
+end Ring
+
+namespace Simplex
+
+section NormedField
+
+variable {𝕜 V P : Type*} [NormedField 𝕜] [SeminormedAddCommGroup V] [PseudoMetricSpace P]
+variable [NormedSpace 𝕜 V] [NormedAddTorsor V P]
+
+variable {n : ℕ}
+
+/-- A function from a simplex to a point is a center if it yields a point in the simplex's affine
+span, is invariant under reindexing the simplex and commutes with affine isometric equivalences.
+
+Typical centers meet stronger requirements, such as commuting with arbitrary affine isometries
+and similarities including between different `NormedAddTorsor`s, but this definition is sufficient
+to guarantee (over `ℝ`) that any center of a regular simplex is the centroid, and a definition
+relating functions on two different `NormedAddTorsor`s would be more awkward to use. -/
+structure IsCenter (f : Simplex 𝕜 P n → P) : Prop where
+  /-- A center lies in the affine span of the simplex. (In a Euclidean space, this follows from the
+  other requirements on a center.) -/
+  mem_affineSpan (s : Simplex 𝕜 P n) : f s ∈ affineSpan 𝕜 (Set.range s.points)
+  /-- A center is invariant under reindexing. -/
+  reindex (s : Simplex 𝕜 P n) (e : Fin (n + 1) ≃ Fin (n + 1)) : f (s.reindex e) = f s
+  /-- Taking a center commutes with affine isometric equivalences. -/
+  map (s : Simplex 𝕜 P n) (e : P ≃ᵃⁱ[𝕜] P) : f (s.map e e.injective) = e (f s)
+
+variable (𝕜 P n) in
+lemma isCenter_centroid [CharZero 𝕜] : IsCenter (centroid : Simplex 𝕜 P n → P) where
+  mem_affineSpan s := s.centroid_mem_affineSpan
+  reindex s _ := s.centroid_reindex _
+  map s _ := s.centroid_map _ _
+
+lemma IsCenter.affineCoordWeightsOfMemAffineSpan_reindex {f : Simplex 𝕜 P n → P} (h : IsCenter f)
+    (s : Simplex 𝕜 P n) (e : Fin (n + 1) ≃ Fin (n + 1)) :
+    affineCoordWeightsOfMemAffineSpan (f (s.reindex e)) (s.reindex e).points
+      (h.mem_affineSpan (s.reindex e)) = affineCoordWeightsOfMemAffineSpan (f s) s.points
+        (h.mem_affineSpan s) ∘ e.symm := by
+  convert s.independent.affineCoordWeightsOfMemAffineSpan_comp_equiv _ _ using 3
+  · rfl
+  · rw [h.reindex]
+  · rw [h.reindex]
+    exact h.mem_affineSpan _
+
+lemma IsCenter.affineCoordFinsetOfMemAffineSpan_reindex {f : Simplex 𝕜 P n → P} (h : IsCenter f)
+    (s : Simplex 𝕜 P n) (e : Fin (n + 1) ≃ Fin (n + 1)) :
+    affineCoordFinsetOfMemAffineSpan (f (s.reindex e)) (s.reindex e).points
+      (h.mem_affineSpan (s.reindex e)) = (affineCoordFinsetOfMemAffineSpan (f s) s.points
+        (h.mem_affineSpan s)).map e.toEmbedding := by
+  convert s.independent.affineCoordFinsetOfMemAffineSpan_comp_equiv _ _ using 3
+  · rfl
+  · simp
+  · rw [h.reindex]
+  · rw [h.reindex]
+    exact h.mem_affineSpan _
+
+lemma IsCenter.affineCoordWeightsOfMemAffineSpan_map {f : Simplex 𝕜 P n → P} (h : IsCenter f)
+    (s : Simplex 𝕜 P n) (e : P ≃ᵃⁱ[𝕜] P) :
+    affineCoordWeightsOfMemAffineSpan (f (s.map e e.injective)) (s.map e e.injective).points
+      (h.mem_affineSpan (s.map e e.injective)) = affineCoordWeightsOfMemAffineSpan (f s) s.points
+        (h.mem_affineSpan s) := by
+  convert! s.independent.affineCoordWeightsOfMemAffineSpan_map _ e.toAffineMap e.injective
+  exact h.map s e
+
+lemma IsCenter.affineCoordFinsetOfMemAffineSpan_map {f : Simplex 𝕜 P n → P} (h : IsCenter f)
+    (s : Simplex 𝕜 P n) (e : P ≃ᵃⁱ[𝕜] P) :
+    affineCoordFinsetOfMemAffineSpan (f (s.map e e.injective)) (s.map e e.injective).points
+      (h.mem_affineSpan (s.map e e.injective)) = affineCoordFinsetOfMemAffineSpan (f s) s.points
+        (h.mem_affineSpan s) := by
+  convert! s.independent.affineCoordFinsetOfMemAffineSpan_map _ e.toAffineMap e.injective
+  exact h.map s e
+
+end NormedField
+
+section Real
+
+variable {V P : Type*} [NormedAddCommGroup V] [MetricSpace P]
+variable [NormedSpace ℝ V] [NormedAddTorsor V P]
+
+variable {n : ℕ}
+
+lemma IsCenter.eq_centroid_of_regular {f : Simplex ℝ P n → P} (h : IsCenter f)
+    {s : Simplex ℝ P n} (hs : s.Regular) : f s = s.centroid := by
+  suffices IsConst (affineCoordWeightsOfMemAffineSpan (f s) s.points (h.mem_affineSpan _)) by
+    exact eq_centroid_of_isConst_affineCoordWeightsOfMemAffineSpan _ this
+  intro i j
+  obtain ⟨iso, hiso⟩ := hs (Equiv.swap i j)
+  let aiso := iso.toRealAffineIsometryEquiv
+  have haiso : (s.reindex (Equiv.swap i j)) = s.map aiso aiso.injective := by
+    ext t
+    convert! congr($hiso t)
+  have hr := h.affineCoordWeightsOfMemAffineSpan_reindex s (Equiv.swap i j)
+  rw [haiso, h.affineCoordWeightsOfMemAffineSpan_map] at hr
+  convert congr($hr i)
+  simp
+
+end Real
+
+end Simplex
 
 end Affine

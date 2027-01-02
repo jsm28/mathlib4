@@ -5,6 +5,7 @@ Authors: Joseph Myers
 -/
 module
 
+public import Mathlib.Analysis.Normed.Affine.Simplex
 public import Mathlib.Geometry.Euclidean.Sphere.Basic
 
 /-!
@@ -360,6 +361,12 @@ theorem circumradius_reindex {m n : ℕ} (s : Simplex ℝ P m) (e : Fin (m + 1) 
   rw [eq_comm]
   have : Nonempty S := Nonempty.map (AffineSubspace.inclusion hS) inferInstance
   exact (s.restrict S hS).circumradius_map S.subtypeₐᵢ
+
+variable (P) in
+lemma isCenter_circumcenter (n : ℕ) : IsCenter (circumcenter : Simplex ℝ P n → P) where
+  mem_affineSpan := circumcenter_mem_affineSpan
+  reindex := circumcenter_reindex
+  map s e := s.circumcenter_map e.toAffineIsometry
 
 theorem dist_circumcenter_sq_eq_sq_sub_circumradius {n : ℕ} {r : ℝ} (s : Simplex ℝ P n) {p₁ : P}
     (h₁ : ∀ i : Fin (n + 1), dist (s.points i) p₁ = r)

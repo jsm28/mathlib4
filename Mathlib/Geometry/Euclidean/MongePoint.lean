@@ -128,6 +128,12 @@ theorem mongePoint_restrict {n : ℕ} (s : Simplex ℝ P n) (S : AffineSubspace 
   rw [← Simplex.centroid, ← Simplex.centroid]
   simp [centroid_restrict, circumcenter_restrict]
 
+variable (P) in
+lemma isCenter_mongePoint (n : ℕ) : IsCenter (mongePoint : Simplex ℝ P n → P) where
+  mem_affineSpan := mongePoint_mem_affineSpan
+  reindex := mongePoint_reindex
+  map s e := s.mongePoint_map e.toAffineIsometry
+
 /-- Two simplices with the same points have the same Monge point. -/
 theorem mongePoint_eq_of_range_eq {n : ℕ} {s₁ s₂ : Simplex ℝ P n}
     (h : Set.range s₁.points = Set.range s₂.points) : s₁.mongePoint = s₂.mongePoint := by
@@ -389,6 +395,10 @@ theorem orthocenter_vsub_circumcenter_eq_sum_vsub (t : Triangle ℝ P) :
 theorem orthocenter_mem_affineSpan (t : Triangle ℝ P) :
     t.orthocenter ∈ affineSpan ℝ (Set.range t.points) :=
   t.mongePoint_mem_affineSpan
+
+variable (P) in
+lemma isCenter_orthocenter : IsCenter (orthocenter : Triangle ℝ P → P) :=
+  isCenter_mongePoint _ _
 
 /-- Two triangles with the same points have the same orthocenter. -/
 theorem orthocenter_eq_of_range_eq {t₁ t₂ : Triangle ℝ P}

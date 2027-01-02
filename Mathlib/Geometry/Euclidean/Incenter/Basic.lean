@@ -6,6 +6,7 @@ Authors: Joseph Myers
 module
 
 public import Mathlib.Analysis.Convex.Side
+public import Mathlib.Analysis.Normed.Affine.Simplex
 public import Mathlib.Geometry.Euclidean.Altitude
 public import Mathlib.Geometry.Euclidean.SignedDist
 public import Mathlib.Geometry.Euclidean.Sphere.Basic
@@ -521,6 +522,12 @@ lemma ExcenterExists.excenter_mem_affineSpan_range {signs : Finset (Fin (n + 1))
 
 lemma incenter_mem_affineSpan_range : s.incenter ∈ affineSpan ℝ (Set.range s.points) :=
   s.excenterExists_empty.excenter_mem_affineSpan_range
+
+variable (n P) in
+lemma isCenter_incenter : IsCenter (incenter : Simplex ℝ P n → P) where
+  mem_affineSpan := incenter_mem_affineSpan_range
+  reindex := incenter_reindex
+  map s e := s.incenter_map e.toAffineIsometry
 
 lemma incenter_mem_interior : s.incenter ∈ s.interior := by
   have h := s.excenterExists_empty.sum_excenterWeights_eq_one

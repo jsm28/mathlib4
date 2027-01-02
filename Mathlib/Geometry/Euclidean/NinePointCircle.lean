@@ -104,6 +104,13 @@ theorem ninePointCircle_restrict {n : ℕ} (s : Simplex ℝ P n) (S : AffineSubs
   · simp [ninePointCircle_center, centroid_restrict]
   · simp [ninePointCircle_radius]
 
+variable (P) in
+lemma isCenter_ninePointCircle_center (n : ℕ) :
+    IsCenter (fun s : Simplex ℝ P n ↦ s.ninePointCircle.center) where
+  mem_affineSpan := ninePointCircle_center_mem_affineSpan
+  reindex := by simp
+  map s e := congr(Sphere.center $(s.ninePointCircle_map e.toAffineIsometry))
+
 theorem faceOppositeCentroid_mem_ninePointCircle {n : ℕ} [NeZero n] (s : Simplex ℝ P n)
     (i : Fin (n + 1)) : s.faceOppositeCentroid i ∈ s.ninePointCircle := by
   rw [mem_sphere, ninePointCircle_center, ninePointCircle_radius,
